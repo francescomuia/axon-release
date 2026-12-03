@@ -15,6 +15,27 @@ Prima di compilare o avviare il progetto, la macchina di sviluppo deve disporre 
 > [!NOTE]
 > In dev e test Quarkus Dev Services avvia automaticamente un container PostgreSQL quando non è configurato un datasource esplicito. Il container runtime deve quindi essere disponibile anche per i test.
 
+## Confine del servizio (§3.1)
+
+Questo servizio è uno dei tre servizi di dominio di **Axon**. Il riferimento vincolante è il §3.1 ("Confini applicativi") e il §3.2 ("Comunicazione browser e ingress") del repository ombrello [`francescomuia/axon`](https://github.com/francescomuia/axon) (`docs/progettazione-tecnica-mvp.md`).
+
+Regole trasversali:
+
+- Ogni servizio è l'**unico proprietario del proprio schema PostgreSQL** (`axon_release`) con changelog Liquibase separato; le migrazioni devono essere compatibili con i rollout. Nessun accesso diretto al database di un altro servizio.
+- L'accesso ai dati di un altro dominio avviene solo tramite **contratti espliciti**: REST sincrone (letture/validazioni interattive) o eventi asincroni approvati (outbox transazionale, at-least-once, deduplica consumer su `eventId` — policy in §3.3).
+- Autenticazione service-to-service: **OAuth 2.0 client credentials** con identità macchina distinta per servizio e TLS. Il bearer token dell'utente non va mai inoltrato tra servizi.
+- Quarkus applica autorizzazione e regole di dominio **lato server** in ogni servizio; Angular non è autorità su permessi o transizioni.
+- Nessun segreto in questo repository, nelle immagini o nei log.
+
+- **Responsabilità:** Release, snapshot, confronto, promozioni e transizioni di stato. Solo i Team Leader registrano promozioni e completamento (autorizzazione applicata lato server).
+- **Owner dei dati:** Release, snapshot, promozioni e audit correlato (schema `axon_release`).
+- **Interfacce:**
+  - Alla creazione legge in modo sincrono il **catalogo authoritative** da `axon-catalog`; se non raggiungibile, non salva una Release parziale.
+  - Riceve i tag live da `axon-integrations` (adapter GitLab) via contratti sincroni.
+  - Eventi asincroni solo verso consumer approvati, via outbox (policy §3.3).
+- **Fuori perimetro:** anagrafica macro-app/componenti/ambienti e membership Keycloak (`axon-catalog`); adapter GitLab/Jira/SMTP, token tecnici e reminder (`axon-integrations`); codice agnostico condiviso (`axon-common`).
+- **Ingress:** esposto su `api.axon.fmuiapps.com` con prefisso `/releases/*` (path preservato, senza rewrite); gli endpoint interni non sono esposti dall'Ingress (§3.2).
+
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
 If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
