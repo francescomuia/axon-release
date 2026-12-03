@@ -75,6 +75,33 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-tools-versions</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <!-- Impone esclusivamente la release Java 21 (esclude 17 o 22+) -->
+                                <requireJavaVersion>
+                                    <version>[21, 22)</version>
+                                    <message>Build fallita: e' obbligatorio utilizzare Java 21 LTS!</message>
+                                </requireJavaVersion>
+                                <!-- Impone Maven >= versione pinned nel wrapper (es. 3.9.9) -->
+                                <requireMavenVersion>
+                                    <version>[3.9.9,)</version>
+                                    <message>Build fallita: Maven deve essere >= 3.9.9. Usa './mvnw'!</message>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.platform.version}</version>
