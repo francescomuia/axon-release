@@ -15,6 +15,25 @@ Prima di compilare o avviare il progetto, la macchina di sviluppo deve disporre 
 > [!NOTE]
 > In dev e test, Quarkus Dev Services avvia e arresta automaticamente un container PostgreSQL: `./mvnw quarkus:dev` lo gestisce per la sessione di sviluppo, mentre i test `@QuarkusTest` lo avviano e lo fermano durante l’esecuzione. Il container runtime (Docker o Podman, compatibile con Dev Services/Testcontainers) deve essere in esecuzione e raggiungibile dall’utente corrente.
 
+## Realm di sviluppo (Keycloak)
+
+I servizi backend condividono in sviluppo un’istanza Keycloak Dev Services sul realm `axon`.
+
+- **File realm importato:** `src/main/resources/dev/realm-axon.json` (creato in F1-T05.3).
+- **Porta prevista:** `8180` (Keycloak Dev Services condiviso).
+- **Avvio:** avviare il servizio con `./mvnw quarkus:dev`; Quarkus Dev Services avvia/riusa il container Keycloak condiviso e importa il realm. Se si avviano più servizi, usare la stessa configurazione Dev Services shared per condividere la stessa istanza.
+
+Utenti **solo di sviluppo** (non usare in produzione):
+
+| Username | Password | Ruolo realm |
+|---|---|---|
+| `dev-developer` | `dev-only-developer-password` | `DEVELOPER` |
+| `dev-team-leader` | `dev-only-team-leader-password` | `TEAM_LEADER` |
+| `dev-admin` | `dev-only-admin-password` | `AXON_ADMIN` |
+
+> [!WARNING]
+> Credenziali esclusivamente per sviluppo locale. Non riutilizzarle in ambienti condivisi o produzione e non inserirle in Secret reali.
+
 ## Confine del servizio (§3.1)
 
 Questo servizio è uno dei tre servizi di dominio di **Axon**. Il riferimento vincolante è il §3.1 ("Confini applicativi") e il §3.2 ("Comunicazione browser e ingress") del repository ombrello [`francescomuia/axon`](https://github.com/francescomuia/axon) (`docs/progettazione-tecnica-mvp.md`).
