@@ -13,7 +13,7 @@ Prima di compilare o avviare il progetto, la macchina di sviluppo deve disporre 
 | **Memoria RAM** | 8 GB minimo, 16 GB consigliati | Il minimo copre IDE, Maven/Quarkus in dev mode e un container Dev Services; 16 GB sono consigliati per più servizi e container in parallelo. |
 
 > [!NOTE]
-> In dev e test Quarkus Dev Services avvia automaticamente un container PostgreSQL quando non è configurato un datasource esplicito. Il container runtime deve quindi essere disponibile anche per i test.
+> In dev e test, Quarkus Dev Services avvia e arresta automaticamente un container PostgreSQL: `./mvnw quarkus:dev` lo gestisce per la sessione di sviluppo, mentre i test `@QuarkusTest` lo avviano e lo fermano durante l’esecuzione. Il container runtime (Docker o Podman, compatibile con Dev Services/Testcontainers) deve essere in esecuzione e raggiungibile dall’utente corrente.
 
 ## Confine del servizio (§3.1)
 
