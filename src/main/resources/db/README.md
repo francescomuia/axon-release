@@ -65,3 +65,12 @@ distinti, senza valori reali nel repository.
 
 La configurazione delle credenziali, degli schemi e dell'esecuzione delle
 migrazioni è trattata nei task successivi di F2.
+
+## Validazione del changelog
+
+La validazione automatica del changelog Liquibase è rimandata a **F2-T06**,
+insieme ai test di migrazione su PostgreSQL tramite Dev Services.
+
+Al momento non è configurato un goal Maven separato `liquibase:validate`.
+L'avvio senza errori del changelog vuoto non sostituisce i futuri test di
+migrazione, idempotenza e aggiornamento tra versioni.
