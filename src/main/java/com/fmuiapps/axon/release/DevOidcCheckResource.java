@@ -1,4 +1,4 @@
-package com.fmuiapps.axon.release; // Adegua per ogni servizio
+package com.fmuiapps.axon.release;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.security.Authenticated;

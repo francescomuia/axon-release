@@ -139,3 +139,38 @@ seguire `docs/dev/README.md` dell'ombrello.
 
 Una modifica al file non aggiorna automaticamente un realm già importato:
 occorre ricreare il Dev Service e verificare la nuova importazione.
+
+### Modificare utenti, ruoli o password
+
+1. Modificare la copia di riferimento
+   `docs/dev/realm-axon.json` nel repository ombrello:
+    - per cambiare una password, aggiornare la credenziale dell'utente;
+    - per aggiungere un ruolo, inserirlo tra i ruoli realm;
+    - per aggiungere un utente, definirlo con credenziali fittizie dev-only
+      e assegnargli i ruoli necessari.
+2. Sincronizzare le copie nei tre backend seguendo `docs/dev/README.md`
+   dell'ombrello.
+3. Ricreare il Keycloak Dev Service locale e verificare che il realm aggiornato
+   sia stato importato. Una modifica al JSON non aggiorna automaticamente un
+   realm già attivo.
+4. Per verificare un utente o un ruolo, ottenere un nuovo token locale e
+   controllare i claim attesi, senza condividere token o credenziali.
+
+### Ripristinare il realm locale
+
+I tre servizi possono condividere lo stesso Keycloak Dev Service. Prima di
+ricrearlo, fermare i servizi che lo utilizzano e identificare il container
+Keycloak **dedicato allo sviluppo locale**. Rimuovere o ricreare solo quel
+container secondo la procedura del proprio ambiente, quindi riavviare i
+servizi e verificare dai log e dal comportamento che il realm sia stato
+importato dal JSON aggiornato.
+
+**Attenzione:** la ricreazione può eliminare modifiche fatte direttamente nel
+Keycloak locale. Non intervenire su container condivisi o contenenti dati da
+conservare. Un semplice riavvio del container non garantisce la reimportazione.
+
+### Uso consentito
+
+Il realm, le password e il secret M2M sono **solo per sviluppo locale**.
+Non inserirvi credenziali reali e non promuoverli in ambienti condivisi,
+collaudo o produzione.
