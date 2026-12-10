@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 @QuarkusTest
 class MigrationTest {
 
-    private static final String MARKER_ID = "catalog-001-baseline-marker";
+    private static final String MARKER_ID = "release-001-baseline-marker";
     private static final String BASELINE_TAG = "v1.0.0-baseline";
 
     @Inject
