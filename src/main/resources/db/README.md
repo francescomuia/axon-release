@@ -74,3 +74,81 @@ insieme ai test di migrazione su PostgreSQL tramite Dev Services.
 Al momento non è configurato un goal Maven separato `liquibase:validate`.
 L'avvio senza errori del changelog vuoto non sostituisce i futuri test di
 migrazione, idempotenza e aggiornamento tra versioni.
+
+## Verifica manuale di migrazione N → N+1
+
+Questa prova verifica che Liquibase applichi un nuovo changeset a un database
+che contiene già la baseline, senza riapplicare o modificare quest'ultima.
+
+Usare una copia di lavoro temporanea e un database PostgreSQL **dedicato alla
+prova**. Non eseguire la procedura su database condivisi o contenenti dati reali.
+Il changeset di prova non deve essere pubblicato come migrazione applicativa.
+
+1. Avviare il servizio contro il database vuoto e verificare che Liquibase abbia
+   applicato il marker `v1.0.0-baseline`. Fermare il servizio mantenendo il
+   database per il secondo avvio.
+
+2. Creare temporaneamente
+   `src/main/resources/db/changelog/v1.0.0/099-test-col.xml`:
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                      xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+       <changeSet id="SERVIZIO-099-test-col" author="test">
+           <comment>Prova temporanea di migrazione dalla baseline.</comment>
+
+           <createTable tableName="migrazione_test">
+               <column name="id" type="BIGINT">
+                   <constraints primaryKey="true" nullable="false"/>
+               </column>
+           </createTable>
+
+           <addColumn tableName="migrazione_test">
+               <column name="colonna_test" type="VARCHAR(100)"/>
+           </addColumn>
+       </changeSet>
+   </databaseChangeLog>
+   ```
+
+   Sostituire `SERVIZIO` con `catalog`, `release` oppure `integrations`.
+   La tabella e la colonna sono create esclusivamente per questa prova.
+
+3. In `src/main/resources/db/changelog/v1.0.0.xml`, aggiungere dopo l'include
+   del marker:
+
+   ```xml
+   <include relativeToChangelogFile="true"
+            file="v1.0.0/099-test-col.xml"/>
+   ```
+
+   Non modificare `001-baseline-marker.xml`.
+
+4. Riavviare il servizio sullo **stesso database**. Nei log, verificare che il
+   nuovo changeset venga eseguito e che il marker non venga riapplicato.
+
+5. Verificare il risultato sul database di prova. Le query seguenti assumono
+   che Liquibase e la tabella di prova usino lo schema `public`:
+
+   ```sql
+   SELECT id, exectype, tag, orderexecuted
+   FROM public.databasechangelog
+   ORDER BY orderexecuted;
+
+   SELECT column_name, data_type
+   FROM information_schema.columns
+   WHERE table_schema = 'public'
+     AND table_name = 'migrazione_test'
+   ORDER BY ordinal_position;
+
+   SELECT locked
+   FROM public.databasechangeloglock;
+   ```
+
+   Devono risultare il marker originale e il nuovo changeset, le colonne
+   `id` e `colonna_test`, e `locked = false`.
+
+6. Terminata la verifica, eliminare le modifiche temporanee dalla copia di
+   lavoro e, quando non serve più, eliminare il solo database di prova.
