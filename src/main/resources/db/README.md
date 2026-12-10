@@ -72,8 +72,7 @@ La validazione automatica del changelog Liquibase è rimandata a **F2-T06**,
 insieme ai test di migrazione su PostgreSQL tramite Dev Services.
 
 Al momento non è configurato un goal Maven separato `liquibase:validate`.
-L'avvio senza errori del changelog vuoto non sostituisce i futuri test di
-migrazione, idempotenza e aggiornamento tra versioni.
+
 
 ## Verifica manuale di migrazione N → N+1
 
