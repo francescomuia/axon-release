@@ -152,29 +152,3 @@ Il changeset di prova non deve essere pubblicato come migrazione applicativa.
 6. Terminata la verifica, eliminare le modifiche temporanee dalla copia di
    lavoro e, quando non serve più, eliminare il solo database di prova.
 
-## Realm Keycloak di sviluppo
-
-In locale, Keycloak Dev Services importa
-`src/main/resources/dev/realm-axon.json` nel realm `axon`.
-
-Sono disponibili tre utenti di prova:
-
-| Utente | Ruolo realm |
-|---|---|
-| `dev-developer` | `DEVELOPER` |
-| `dev-team-leader` | `TEAM_LEADER` |
-| `dev-admin` | `AXON_ADMIN` |
-
-Le password sono valori fittizi **dev-only**, consultabili nel file del realm.
-Il client web locale è `axon-web-dev`; il client machine-to-machine è
-`axon-m2m-dev`, anch'esso configurato con un secret fittizio dev-only.
-
-**Il realm e tutte le sue credenziali sono esclusivamente per sviluppo locale:
-non usarli né promuoverli in ambienti condivisi, collaudo o produzione.**
-
-La copia di riferimento del realm si trova in `docs/dev/realm-axon.json`
-nel repository ombrello. Per aggiornarla e sincronizzare le copie nei servizi,
-seguire `docs/dev/README.md` dell'ombrello.
-
-Una modifica al file non aggiorna automaticamente un realm già importato:
-occorre ricreare il Dev Service e verificare la nuova importazione.
